@@ -3,15 +3,18 @@
  * يُمنع نسخ هذا البرنامج أو إعادة استخدامه أو توزيعه دون إذن كتابي من المالك.
  */
 /* خدمة العمل لتشغيل موجز أحوال دون اتصال (هيكل التطبيق + اللقطة) */
-const CACHE = 'ahwal-swipe-v13';
+const CACHE = 'ahwal-swipe-v14';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './theme.js',
   './editor.html',
   './editor.css',
   './editor.js',
+  './settings.js',
+  './settings.css',
   './manifest.webmanifest',
   './data/feed-snapshot.json',
   './data/snapshot.js',
@@ -40,6 +43,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // واجهة الإعدادات (/api/): شبكة فقط دائماً، لا تمر عبر الخدمة ولا تُخزَّن
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   // لوحة المحررين: أي طلب يحمل بيانات دخول لا يمر عبر الخدمة ولا يُخزَّن أبداً
   if (req.headers.has('authorization')) return;

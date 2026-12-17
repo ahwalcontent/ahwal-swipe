@@ -1,0 +1,19 @@
+// إعداد نشر «موجز أحوال» على Cloudflare Workers (ملفات ثابتة + عامل صغير لواجهة الإعدادات)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ahwal-swipe",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "kv_namespaces": [
+    // إعدادات المظهر (المفتاح: settings)
+    { "binding": "SETTINGS", "id": "5a2873c11337486eaa8f1f4fd8609844" }
+  ],
+  "observability": { "enabled": true }
+}

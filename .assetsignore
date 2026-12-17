@@ -1,0 +1,10 @@
+# لا تُنشر هذه الملفات كملفات عامة للتطبيق
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+worker.js
+CNAME
+README.md

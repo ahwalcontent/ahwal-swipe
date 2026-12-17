@@ -222,7 +222,8 @@
 
   function wpPageUrl(page) {
     return withBust(
-      WP_ENDPOINT + "?per_page=" + PAGE_SIZE + "&page=" + page + "&_embed=1"
+      WP_ENDPOINT + "?per_page=" + PAGE_SIZE + "&page=" + page + "&_embed=1" +
+        (window.AHWAL_CATEGORY ? "&categories=" + encodeURIComponent(window.AHWAL_CATEGORY) : "")
     );
   }
 
@@ -962,7 +963,7 @@
     }
     setActive(idx);
     const card = el.feed.querySelector(`.card[data-index="${idx}"]`);
-    if (card) card.scrollIntoView({ behavior: "auto", block: "start" });
+    if (card) el.feed.scrollTop = card.offsetTop; // لا يحرّك الصفحة الأم عند عرض التطبيق داخل إطار المعاينة
 
     if (prevSheetId != null) {
       const still = items.find((it) => it.id === prevSheetId);
@@ -1046,6 +1047,29 @@
   window.addEventListener("focus", maybeRefreshFromForeground);
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) maybeRefreshFromForeground();
+  });
+
+  // تبديل القسم من شريط الأقسام (theme.js): يُعاد بناء الموجز من الصفحة الأولى للقسم
+  let sectionToken = 0;
+  window.addEventListener("ahwal:section", async () => {
+    const token = ++sectionToken;
+    while ((fetching || loadingMore) && token === sectionToken) await new Promise((r) => setTimeout(r, 120));
+    if (token !== sectionToken) return;
+    fetching = true;
+    el.feed.classList.add("is-switching");
+    try {
+      const result = await fetchWpPage(1);
+      if (token !== sectionToken) return;
+      markPagingFromPage1(result);
+      lastFetchAt = Date.now();
+      closeSheet();
+      paint(result.items, "live");
+      el.feed.scrollTop = 0;
+    } catch (_) {
+      if (token === sectionToken) showToast("تعذّر تحميل القسم، حاول مرة أخرى");
+    } finally {
+      if (token === sectionToken) { fetching = false; el.feed.classList.remove("is-switching"); }
+    }
   });
 
   loadYtApi();
